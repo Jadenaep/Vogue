@@ -1,0 +1,277 @@
+<main id="startPage" hidden>
+  <div class="viewport-frame">
+    <svg class="watermark" id="watermark" viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M100 10 C108 10 112 46 113 76 C135 55 162 34 169 40 C175 46 150 75 127 94 C157 96 192 98 192 108 C192 117 156 118 125 117 C148 139 169 165 162 172 C155 178 128 152 110 128 C108 159 106 192 96 192 C86 192 86 157 88 127 C65 148 39 170 32 163 C25 156 50 128 73 109 C42 106 8 103 8 94 C8 85 44 84 74 86 C52 63 32 37 39 30 C46 24 72 50 90 74 C92 43 92 10 100 10 Z" fill="currentColor"/>
+    </svg>
+  </div>
+</main>
+
+<div id="commandOverlay" hidden>
+  <div class="command-card" role="dialog" aria-label="Search tabs or the web">
+    <form id="commandForm">
+      <input id="commandInput" type="text" autocomplete="off" spellcheck="false" placeholder="Search tabs or the web" aria-label="Search tabs or the web">
+    </form>
+    <div id="commandResults" class="command-results" role="listbox"></div>
+  </div>
+</div>
+
+<div id="settingsPage" hidden>
+  <div class="settings-modal" role="dialog" aria-label="Settings">
+    <aside class="settings-nav">
+      <div class="settings-title">Settings</div>
+      <div class="settings-search-wrap">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>
+        <input id="settingsSearch" type="text" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search settings">
+      </div>
+      <nav class="settings-sections" id="settingsNav">
+        <div class="settings-group-label">App</div>
+        <button type="button" class="settings-nav-item active" data-section="general">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke-linecap="round"/></svg>
+          <span>General</span>
+        </button>
+        <button type="button" class="settings-nav-item" data-section="shortcuts">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="1.8" y="3.5" width="12.4" height="9" rx="2"/><path d="M4.5 6.5h1M7.5 6.5h1M10.5 6.5h1M5 9.8h6" stroke-linecap="round"/></svg>
+          <span>Shortcuts</span>
+        </button>
+        <button type="button" class="settings-nav-item" data-section="about">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v3.6M8 5h.01" stroke-linecap="round"/></svg>
+          <span>About</span>
+        </button>
+
+        <div class="settings-group-label">Browsing</div>
+        <button type="button" class="settings-nav-item" data-section="tabs">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3v10"/></svg>
+          <span>Tabs</span>
+        </button>
+        <button type="button" class="settings-nav-item" data-section="search">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="7" cy="7" r="4.3"/><path d="M10.3 10.3 13.8 13.8" stroke-linecap="round"/></svg>
+          <span>Search</span>
+        </button>
+        <button type="button" class="settings-nav-item" data-section="appearance">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2v11.6A5.8 5.8 0 0 0 8 2.2Z" fill="currentColor" opacity=".25"/></svg>
+          <span>Appearance</span>
+        </button>
+        <button type="button" class="settings-nav-item" data-section="extensions">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M6.5 2.5a1.5 1.5 0 0 1 3 0v1h2.5a1 1 0 0 1 1 1v2.5h1a1.5 1.5 0 0 1 0 3h-1v2.5a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h2.5v-1Z"/></svg>
+          <span>Extensions</span>
+        </button>
+
+        <div class="settings-group-label">Privacy &amp; Security</div>
+        <button type="button" class="settings-nav-item" data-section="privacy">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M8 1.8 13 4v3.8c0 3.3-2.1 5.4-5 6.4-2.9-1-5-3.1-5-6.4V4l5-2.2Z"/></svg>
+          <span>Privacy</span>
+        </button>
+        <button type="button" class="settings-nav-item" data-section="passwords">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="5.5" cy="10.2" r="2.7"/><path d="M7.5 8.2 13 2.7M11.2 4.5l1.6 1.6M9.5 6.2l1.4 1.4" stroke-linecap="round"/></svg>
+          <span>Passwords</span>
+        </button>
+      </nav>
+      <button type="button" class="settings-donate" id="donateBtn">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M8 13.4s-5.2-3.2-5.2-6.8A2.8 2.8 0 0 1 8 5a2.8 2.8 0 0 1 5.2 1.6c0 3.6-5.2 6.8-5.2 6.8Z"/></svg>
+        <span>Donate</span>
+      </button>
+    </aside>
+
+    <div class="settings-content">
+      <div class="settings-topbar">
+        <button type="button" class="modal-win-btn" id="minSettings" aria-label="Minimize window">&#x2013;</button>
+        <button type="button" class="modal-win-btn" id="closeSettings" aria-label="Close settings">&#x00d7;</button>
+      </div>
+
+      <div class="settings-pane" data-pane="general">
+        <div class="s-label">Default Browser</div>
+        <div class="s-card s-row">
+          <span class="s-card-title">Vogue isn't your default browser</span>
+          <button type="button" class="s-pill-btn" id="makeDefaultBtn">Make Default</button>
+        </div>
+        <p class="s-caption">Open links from other apps in Vogue.</p>
+
+        <div class="s-label">Startup &amp; Quit</div>
+        <div class="s-card s-stack">
+          <div class="s-row s-divider">
+            <div>
+              <div class="s-card-title">Restore tabs on launch</div>
+              <div class="s-card-sub">Reopen your tabs when Vogue starts.</div>
+            </div>
+            <label class="s-toggle"><input type="checkbox" id="prefRestoreTabs"><span></span></label>
+          </div>
+          <div class="s-row">
+            <div>
+              <div class="s-card-title">Warn before quitting</div>
+              <div class="s-card-sub">Ask for confirmation when you press Ctrl+Q.</div>
+            </div>
+            <label class="s-toggle"><input type="checkbox" id="prefWarnQuit"><span></span></label>
+          </div>
+        </div>
+
+        <div class="s-label">App Icon</div>
+        <div class="s-card s-icon-grid" id="appIconGrid">
+          <button type="button" class="icon-swatch active" data-icon="default">
+            <span class="swatch-tile" style="background:#0f0f11;color:#f4f4f5"><svg viewBox="0 0 64 64"><path d="M32 4c3 0 4 12 4.5 22C43 19 51 12 54 14c2 2-6 11-13 17 10 .5 21 1 21 4.5S50 39 40 39c7 7 14 15 11.5 17.5C49 59 40 50 35 42c-.5 10-1 20-4.5 20S27 51 28 41c-7 7-15 14-18 11.5C7.5 50 16 41 23 35 13 34 2 33 2 30s12-3 22-2.5C17 20 10 12 12.5 9.5 15 7 23 16 29 24c.5-10 .5-20 3-20Z" fill="currentColor"/></svg></span>
+            <span>Default</span>
+          </button>
+          <button type="button" class="icon-swatch" data-icon="cherry">
+            <span class="swatch-tile" style="background:#4b161d;color:#f7ecec"><svg viewBox="0 0 64 64"><path d="M32 4c3 0 4 12 4.5 22C43 19 51 12 54 14c2 2-6 11-13 17 10 .5 21 1 21 4.5S50 39 40 39c7 7 14 15 11.5 17.5C49 59 40 50 35 42c-.5 10-1 20-4.5 20S27 51 28 41c-7 7-15 14-18 11.5C7.5 50 16 41 23 35 13 34 2 33 2 30s12-3 22-2.5C17 20 10 12 12.5 9.5 15 7 23 16 29 24c.5-10 .5-20 3-20Z" fill="currentColor"/></svg></span>
+            <span>Cherry</span>
+          </button>
+          <button type="button" class="icon-swatch" data-icon="grape">
+            <span class="swatch-tile" style="background:#311c3a;color:#f4eff6"><svg viewBox="0 0 64 64"><path d="M32 4c3 0 4 12 4.5 22C43 19 51 12 54 14c2 2-6 11-13 17 10 .5 21 1 21 4.5S50 39 40 39c7 7 14 15 11.5 17.5C49 59 40 50 35 42c-.5 10-1 20-4.5 20S27 51 28 41c-7 7-15 14-18 11.5C7.5 50 16 41 23 35 13 34 2 33 2 30s12-3 22-2.5C17 20 10 12 12.5 9.5 15 7 23 16 29 24c.5-10 .5-20 3-20Z" fill="currentColor"/></svg></span>
+            <span>Grape</span>
+          </button>
+          <button type="button" class="icon-swatch" data-icon="olive">
+            <span class="swatch-tile" style="background:#566229;color:#f5f7ea"><svg viewBox="0 0 64 64"><path d="M32 4c3 0 4 12 4.5 22C43 19 51 12 54 14c2 2-6 11-13 17 10 .5 21 1 21 4.5S50 39 40 39c7 7 14 15 11.5 17.5C49 59 40 50 35 42c-.5 10-1 20-4.5 20S27 51 28 41c-7 7-15 14-18 11.5C7.5 50 16 41 23 35 13 34 2 33 2 30s12-3 22-2.5C17 20 10 12 12.5 9.5 15 7 23 16 29 24c.5-10 .5-20 3-20Z" fill="currentColor"/></svg></span>
+            <span>Olive</span>
+          </button>
+          <button type="button" class="icon-swatch" data-icon="cheese">
+            <span class="swatch-tile" style="background:#e8e7dd;color:#111113"><svg viewBox="0 0 64 64"><path d="M32 4c3 0 4 12 4.5 22C43 19 51 12 54 14c2 2-6 11-13 17 10 .5 21 1 21 4.5S50 39 40 39c7 7 14 15 11.5 17.5C49 59 40 50 35 42c-.5 10-1 20-4.5 20S27 51 28 41c-7 7-15 14-18 11.5C7.5 50 16 41 23 35 13 34 2 33 2 30s12-3 22-2.5C17 20 10 12 12.5 9.5 15 7 23 16 29 24c.5-10 .5-20 3-20Z" fill="currentColor"/></svg></span>
+            <span>Cheese</span>
+          </button>
+          <button type="button" class="icon-swatch" data-icon="sunset">
+            <span class="swatch-tile" style="background:#e55233;color:#fff"><svg viewBox="0 0 64 64"><path d="M32 4c3 0 4 12 4.5 22C43 19 51 12 54 14c2 2-6 11-13 17 10 .5 21 1 21 4.5S50 39 40 39c7 7 14 15 11.5 17.5C49 59 40 50 35 42c-.5 10-1 20-4.5 20S27 51 28 41c-7 7-15 14-18 11.5C7.5 50 16 41 23 35 13 34 2 33 2 30s12-3 22-2.5C17 20 10 12 12.5 9.5 15 7 23 16 29 24c.5-10 .5-20 3-20Z" fill="currentColor"/></svg></span>
+            <span>Sunset</span>
+          </button>
+          <button type="button" class="icon-swatch" data-icon="cobalt">
+            <span class="swatch-tile" style="background:#4b4ca6;color:#f3f4ff"><svg viewBox="0 0 64 64"><path d="M32 4c3 0 4 12 4.5 22C43 19 51 12 54 14c2 2-6 11-13 17 10 .5 21 1 21 4.5S50 39 40 39c7 7 14 15 11.5 17.5C49 59 40 50 35 42c-.5 10-1 20-4.5 20S27 51 28 41c-7 7-15 14-18 11.5C7.5 50 16 41 23 35 13 34 2 33 2 30s12-3 22-2.5C17 20 10 12 12.5 9.5 15 7 23 16 29 24c.5-10 .5-20 3-20Z" fill="currentColor"/></svg></span>
+            <span>Cobalt</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-pane="tabs" hidden>
+        <div class="s-label">Memory Saver</div>
+        <div class="s-card s-row">
+          <div>
+            <div class="s-card-title">Sleep inactive tabs</div>
+            <div class="s-card-sub">Keep tabs playing audio awake automatically.</div>
+          </div>
+          <select id="sleepDelay" class="s-select">
+            <option value="0">Off</option>
+            <option value="5">5 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60">1 minute</option>
+            <option value="300">5 minutes</option>
+            <option value="900">15 minutes</option>
+          </select>
+        </div>
+
+        <div class="s-label">Favorites</div>
+        <div class="s-card s-stack">
+          <div class="saved-pages" id="favorites"></div>
+          <p class="empty" id="emptyFavorites" hidden>Save a page from the toolbar to pin it here.</p>
+        </div>
+
+        <div class="s-label" id="readingSectionLabel">Reading List</div>
+        <div class="s-card s-stack" id="readingSectionCard">
+          <div class="saved-pages" id="readingList"></div>
+          <p class="empty" id="emptyReadingList" hidden>Your reading list is empty.</p>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-pane="search" hidden>
+        <div class="s-label">Search Engine</div>
+        <div class="s-card s-row">
+          <div>
+            <div class="s-card-title">Default search engine</div>
+            <div class="s-card-sub">Used by the sidebar bar and floating command bar.</div>
+          </div>
+          <select id="searchEngine" class="s-select">
+            <option value="brave">Brave Search</option>
+            <option value="google">Google</option>
+            <option value="duckduckgo">DuckDuckGo</option>
+            <option value="bing">Bing</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-pane="appearance" hidden>
+        <div class="s-label">Viewport</div>
+        <div class="s-card s-row">
+          <div>
+            <div class="s-card-title">Show Aster watermark</div>
+            <div class="s-card-sub">Display the subtle mark in the bottom-right of empty tabs.</div>
+          </div>
+          <label class="s-toggle"><input type="checkbox" id="prefWatermark"><span></span></label>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-pane="privacy" hidden>
+        <div class="s-label">Privacy Report</div>
+        <div class="s-card s-row">
+          <div>
+            <div class="s-card-title">Trackers &amp; ads blocked</div>
+            <div class="s-card-sub">Requests blocked in this session via EasyList / EasyPrivacy.</div>
+          </div>
+          <strong class="s-metric" id="totalBlocked">0</strong>
+        </div>
+
+        <div class="s-label">Incognito</div>
+        <div class="s-card s-row">
+          <div>
+            <div class="s-card-title">New Incognito Window</div>
+            <div class="s-card-sub">Browse with an ephemeral session that leaves no history.</div>
+          </div>
+          <button type="button" class="s-pill-btn" id="privateWindow">Open Window</button>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-pane="shortcuts" hidden>
+        <div class="s-label">Keyboard Shortcuts</div>
+        <div class="s-card s-stack">
+          <div class="s-row s-divider"><span class="s-card-title">Command bar</span><kbd>Ctrl + L / Ctrl + K</kbd></div>
+          <div class="s-row s-divider"><span class="s-card-title">New tab</span><kbd>Ctrl + T</kbd></div>
+          <div class="s-row s-divider"><span class="s-card-title">Close tab</span><kbd>Ctrl + W</kbd></div>
+          <div class="s-row s-divider"><span class="s-card-title">Reload page</span><kbd>Ctrl + R</kbd></div>
+          <div class="s-row"><span class="s-card-title">New incognito window</span><kbd>Ctrl + Shift + N</kbd></div>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-pane="extensions" hidden>
+        <div class="s-label">Built-in Protection</div>
+        <div class="s-card s-row">
+          <div>
+            <div class="s-card-title">Vogue Content Blocker</div>
+            <div class="s-card-sub">Built-in EasyList &amp; EasyPrivacy ad/tracker filtering.</div>
+          </div>
+          <span class="s-badge">Active</span>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-pane="passwords" hidden>
+        <div class="s-label">Passwords</div>
+        <div class="s-card s-row">
+          <div>
+            <div class="s-card-title">Saved passwords</div>
+            <div class="s-card-sub">Managed securely by your WebView2 profile storage.</div>
+          </div>
+          <span class="s-badge">Encrypted</span>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-pane="history" hidden>
+        <div class="s-label">Browsing History</div>
+        <div class="s-card s-stack" id="historyList"></div>
+      </div>
+
+      <div class="settings-pane" data-pane="downloads" hidden>
+        <div class="s-label">Downloads</div>
+        <div class="s-card s-row">
+          <div>
+            <div class="s-card-title">No downloads yet</div>
+            <div class="s-card-sub">Files you download during browsing will appear here.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-pane="about" hidden>
+        <div class="s-label">About Vogue</div>
+        <div class="s-card s-row">
+          <div>
+            <div class="s-card-title">Vogue Browser 0.2</div>
+            <div class="s-card-sub">Windows-first Rust browser with Winit, Wry &amp; WebView2.</div>
+          </div>
+          <span class="s-badge">Rust</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

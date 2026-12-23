@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+  <title>Vogue</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font: 13px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --sidebar: 240px;
+  --inset: 8px;
+  --ink: rgba(255, 255, 255, 0.92);
+  --muted: rgba(255, 255, 255, 0.56);
+  --subtle: rgba(255, 255, 255, 0.36);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --hover: rgba(255, 255, 255, 0.08);
+  --pill-bg: rgba(255, 255, 255, 0.07);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent;
+  color: var(--ink);
+  user-select: none;
+}
+body {
+  display: flex;
+  position: relative;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.18) 0%, rgba(0, 0, 0, 0.42) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+}
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+button {
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+  padding: 0;
+  border-radius: 8px;
+  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease, border-color 120ms ease;
+}
+button:hover:not(:disabled) { background: var(--hover); color: #fff; }
+button:disabled { opacity: 0.28; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.45);
+  outline-offset: -1px;
+}
+
+/* Top hover-reveal bar & Window Controls (Aster 3rd vs 4th screenshot) */
+.top-hover-zone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  z-index: 38;
+}
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar);
+  right: 0;
+  height: 36px;
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 12px;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+.rail .top-bar { left: 56px; }
+body.top-revealed .top-bar {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.window-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.window-controls button {
+  width: 28px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.72);
+  background: transparent;
+}
+.window-controls button svg {
+  width: 10px;
+  height: 10px;
+  display: block;
+}
+.window-controls button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.window-controls button.win-close:hover {
+  background: rgba(232, 65, 65, 0.85);
+  color: #fff;
+}
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar);
+  height: 100%;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 10px 10px;
+  background: transparent;
+  position: relative;
+  z-index: 20;
+}
+.sidebar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 28px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+  -webkit-app-region: drag;
+}
+.icon-btn {
+  height: 26px;
+  width: 26px;
+  display: inline-grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.58);
+  border-radius: 7px;
+}
+.icon-btn svg { width: 14px; height: 14px; }
+.navigation-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Address / Search Pill */
+form.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+form.sidebar-search:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+form.sidebar-search:focus-within {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+form.sidebar-search svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: rgba(255, 255, 255, 0.45);
+}
+form.sidebar-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.92);
+  outline: none;
+}
+form.sidebar-search input::placeholder {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+/* + New Tab row */
+.new-tab {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 32px;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12.5px;
+  text-align: left;
+}
+.new-tab svg { width: 13px; height: 13px; opacity: 0.75; }
+
+/* Vertical Tabs */
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 34px;
+  border-radius: 9999px;
+  color: rgba(255, 255, 255, 0.72);
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+}
+.tab.active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.14) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.tab.sleeping { opacity: 0.52; }
+.tab .select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 450;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 9999px;
+}
+.tab .select:hover { background: transparent; }
+.tab .close {
+  width: 22px;
+  height: 22px;
+  margin-right: 6px;
+  border-radius: 9999px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.65);
+  opacity: 0;
+}
+.tab:hover .close, .tab:focus-within .close { opacity: 0.85; }
+.tab .close:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+/* Bottom Bar */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 6px 0;
+  margin-top: 8px;
+  position: relative;
+}
+.footer .icon-btn {
+  width: 28px;
+  height: 28px;
+  color: rgba(255, 255, 255, 0.72);
+}
+.footer .icon-btn.active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.space-pill {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.85);
+}
+.space-pill svg { width: 13px; height: 13px; }
+#profileBadge {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 34px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Collapsed Rail */
+.rail-address { display: none; }
+.rail .sidebar { width: 56px; padding: 10px 8px; }
+.rail .navigation-actions,
+.rail form.sidebar-search,
+.rail .new-tab .label,
+.rail .tab .close,
+.rail .space-pill,
+.rail #profileBadge { display: none; }
+.rail .sidebar-head { justify-content: center; }
+.rail .rail-address { display: grid; width: 100%; height: 32px; place-items: center; margin-bottom: 4px; }
+.rail .new-tab { justify-content: center; padding: 0; }
+.rail .tab .select { font-size: 0; padding: 0; text-align: center; }
+.rail .tab .select::after { content: "•"; font-size: 16px; }
+.rail .footer { flex-direction: column; gap: 6px; padding: 6px 0 0; }
+
+/* Aster Menu Popover (Screenshot #3) */
+.aster-menu {
+  position: absolute;
+  left: 0;
+  bottom: 42px;
+  width: 214px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(22, 22, 24, 0.96);
+  backdrop-filter: blur(28px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6);
+  z-index: 60;
+}
+.aster-menu::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: rgba(22, 22, 24, 0.96);
+  border-right: 1px solid rgba(255, 255, 255, 0.11);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+  transform: rotate(45deg);
+}
+.menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12.5px;
+  text-align: left;
+}
+.menu-item svg { width: 14px; height: 14px; color: rgba(255, 255, 255, 0.62); flex: none; }
+.menu-item:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+.menu-sep { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 5px 8px; }
+
+/* Main Viewport (Empty / Start Page — Screenshot #1/#2/#3/#4) */
+#startPage, #tabOverview {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: var(--inset) var(--inset) var(--inset) 0;
+  position: relative;
+  z-index: 5;
+  transition: padding-top 160ms ease;
+}
+body.top-revealed #startPage,
+body.top-revealed #tabOverview {
+  padding-top: 36px;
+}
+.viewport-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+.watermark {
+  position: absolute;
+  right: -46px;
+  bottom: -56px;
+  width: 470px;
+  height: 470px;
+  color: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+/* Tab Overview */
+#tabOverview .viewport-frame {
+  padding: 36px 40px;
+  overflow: auto;
+}
+#tabOverview h1 { margin: 0 0 20px; font-size: 20px; font-weight: 550; }
+#tabCards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.tile {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+}
+.tile.active { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.1); }
+.tile .select { min-height: 92px; font-size: 13px; text-align: center; }
+.tile .close { order: -1; align-self: flex-end; width: 22px; height: 22px; border-radius: 9999px; }
+
+/* Floating Command Bar (Screenshot #6) */
+#commandOverlay {
+  position: fixed;
+  inset: 0 0 0 var(--sidebar);
+  z-index: 50;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding-top: 22vh;
+  background: rgba(0, 0, 0, 0.18);
+}
+.rail #commandOverlay { inset: 0 0 0 56px; }
+.command-card {
+  width: min(520px, 86%);
+  border-radius: 16px;
+  background: rgba(24, 24, 26, 0.94);
+  backdrop-filter: blur(32px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
+}
+#commandForm { padding: 14px 18px 10px; }
+#commandInput {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 21px;
+  font-weight: 400;
+  color: #fff;
+  outline: none;
+}
+#commandInput::placeholder { color: rgba(255, 255, 255, 0.44); }
+.command-results {
+  padding: 4px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  text-align: left;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12.5px;
+}
+.cmd-item:hover, .cmd-item.selected {
+  background: rgba(255, 255, 255, 0.11);
+  color: #fff;
+}
+.cmd-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.55);
+}
+.cmd-icon svg { width: 14px; height: 14px; }
+.cmd-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmd-host {
+  flex: none;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.42);
+  margin-left: 8px;
+}
+
+/* Floating Settings Modal (Screenshot #5) */
+#settingsPage {
+  position: fixed;
+  inset: 0 0 0 var(--sidebar);
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.rail #settingsPage { inset: 0 0 0 56px; }
+.settings-modal {
+  width: min(680px, 94%);
+  height: min(510px, 84vh);
+  display: flex;
+  border-radius: 14px;
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.68);
+  overflow: hidden;
+}
+.settings-nav {
+  width: 186px;
+  flex: none;
+  background: #111113;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 16px 12px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.settings-title {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 6px 10px;
+  color: #fff;
+}
+.settings-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.07);
+  margin-bottom: 10px;
+}
+.settings-search-wrap svg { width: 12px; height: 12px; color: rgba(255, 255, 255, 0.45); flex: none; }
+.settings-search-wrap input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  color: #fff;
+  outline: none;
+}
+.settings-search-wrap input::placeholder { color: rgba(255, 255, 255, 0.42); }
+.settings-sections {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.settings-sections::-webkit-scrollbar { display: none; }
+.settings-group-label {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.42);
+  padding: 9px 8px 3px;
+}
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: left;
+}
+.settings-nav-item svg { width: 13px; height: 13px; opacity: 0.72; flex: none; }
+.settings-nav-item.active {
+  background: rgba(255, 255, 255, 0.11);
+  color: #fff;
+}
+.settings-donate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
+  margin-top: 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+}
+.settings-donate svg { width: 13px; height: 13px; color: #e26d6d; }
+
+.settings-content {
+  flex: 1;
+  min-width: 0;
+  background: #0b0b0c;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.settings-topbar {
+  height: 34px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 10px;
+  gap: 2px;
+  flex: none;
+}
+.modal-win-btn {
+  width: 26px;
+  height: 22px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.58);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.settings-pane {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 28px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.16) transparent;
+}
+.s-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 14px 0 6px;
+}
+.s-label:first-child { margin-top: 0; }
+.s-card {
+  border-radius: 12px;
+  background: #0f0f11;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px 14px;
+}
+.s-stack { padding: 4px 14px; }
+.s-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+.s-divider { border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.s-card-title { font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, 0.92); }
+.s-card-sub { font-size: 11px; color: rgba(255, 255, 255, 0.45); margin-top: 2px; }
+.s-caption { font-size: 10.5px; color: rgba(255, 255, 255, 0.38); margin: 5px 4px 0; }
+.s-pill-btn {
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.s-pill-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.s-select {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 12px;
+  color: #fff;
+  outline: none;
+}
+.s-metric { font-size: 22px; font-weight: 600; color: #fff; }
+.s-badge {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+}
+kbd {
+  font: 11px "Cascadia Code", Consolas, monospace;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Toggle Switch (matches screenshot #5) */
+.s-toggle {
+  position: relative;
+  display: inline-block;
+  width: 32px;
+  height: 18px;
+  flex: none;
+  cursor: pointer;
+}
+.s-toggle input { opacity: 0; width: 0; height: 0; }
+.s-toggle span {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #232326;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.s-toggle span::before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  left: 2px;
+  top: 2px;
+  border-radius: 50%;
+  background: #e8e8ea;
+  transition: transform 140ms ease;
+}
+.s-toggle input:checked + span {
+  background: #e5e5e7;
+  border-color: #e5e5e7;
+}
+.s-toggle input:checked + span::before {
+  background: #111113;
+  transform: translateX(14px);
+}
+
+/* App Icon Swatches */
+.s-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 12px;
+}
+.icon-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.icon-swatch.active {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.swatch-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.swatch-tile svg { width: 26px; height: 26px; }
+
+.saved-pages { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; }
+.saved { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px; border-radius: 7px; }
+.saved:hover { background: rgba(255, 255, 255, 0.06); }
+.saved .select { flex: 1; text-align: left; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 4px; }
+.saved .close { width: 20px; height: 20px; font-size: 13px; border-radius: 9999px; color: rgba(255,255,255,0.5); }
+.empty { color: rgba(255, 255, 255, 0.42); font-size: 12px; margin: 6px 0; }
+
+@media(prefers-reduced-motion:reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="top-hover-zone" id="topHoverZone" aria-hidden="true"></div>
+  <div class="top-bar drag-zone" id="topBar">
+    <div class="window-controls" aria-label="Window controls">
+      <button type="button" id="winMin" title="Minimize" aria-label="Minimize">
+        <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M1.5 5h7"/></svg>
+      </button>
+      <button type="button" id="winMax" title="Maximize" aria-label="Maximize">
+        <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.15"><rect x="1.5" y="1.5" width="7" height="7" rx="1.4"/></svg>
+      </button>
+      <button type="button" class="win-close" id="winClose" title="Close" aria-label="Close">
+        <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M2 2l6 6M8 2 2 8"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <aside class="sidebar" aria-label="Browser sidebar" id="sidebar">
+    <header class="sidebar-head drag-zone" id="dragHeader">
+      <button type="button" class="icon-btn" id="sidebarToggle" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M5.8 2.5v11"/></svg>
+      </button>
+      <div class="navigation-actions" aria-label="Navigation">
+        <button type="button" class="icon-btn" id="back" title="Back" aria-label="Back" disabled>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="forward" title="Forward" aria-label="Forward" disabled>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="reload" title="Reload" aria-label="Reload">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.3-3.4L13 6"/><path d="M13 3v3h-3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <button type="button" class="icon-btn rail-address" id="railAddress" title="Search or enter address" aria-label="Search or enter address">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>
+    </button>
+
+    <form class="sidebar-search" id="navigation">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>
+      <input id="address" type="text" autocomplete="off" spellcheck="false" placeholder="Search or enter address" aria-label="Search or enter address">
+    </form>
+
+    <button type="button" class="new-tab" id="newTab" title="New Tab" aria-label="New Tab">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+      <span class="label">New Tab</span>
+    </button>
+
+    <div class="tabs drag-zone" id="tabs" aria-label="Open tabs"></div>
+
+    <footer class="footer">
+      <span id="profileBadge" hidden>Incognito</span>
+
+      <div class="aster-menu" id="asterMenu" role="menu" hidden>
+        <button type="button" class="menu-item" role="menuitem" id="menuNewWindow">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6h12"/></svg>
+          <span>New Window</span>
+        </button>
+        <button type="button" class="menu-item" role="menuitem" id="menuIncognito">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M2.5 8.5c1.5-1.2 9.5-1.2 11 0M4 11c.8 1 2.2 1 3 0M9 11c.8 1 2.2 1 3 0" stroke-linecap="round"/></svg>
+          <span>New Incognito Window</span>
+        </button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item" role="menuitem" data-open-settings="downloads">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M5 7l3 3 3-3M3 13h10"/></svg>
+          <span>Downloads</span>
+        </button>
+        <button type="button" class="menu-item" role="menuitem" data-open-settings="history">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2.2 1.3"/></svg>
+          <span>History</span>
+        </button>
+        <button type="button" class="menu-item" role="menuitem" data-open-settings="passwords">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><circle cx="5.5" cy="10.2" r="2.5"/><path d="M7.3 8.4 13 2.7M11.2 4.5l1.5 1.5"/></svg>
+          <span>Passwords</span>
+        </button>
+        <button type="button" class="menu-item" role="menuitem" data-open-settings="about">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3" stroke-linecap="round"/></svg>
+          <span>What's New</span>
+        </button>
+        <button type="button" class="menu-item" role="menuitem" data-open-settings="general">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="8" cy="8" r="2.1"/><path d="M8 1.7v1.5M8 12.8v1.5M1.7 8h1.5M12.8 8h1.5M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1" stroke-linecap="round"/></svg>
+          <span>Settings</span>
+        </button>
+      </div>
+
+      <button type="button" class="icon-btn" id="menuBtn" title="Menu" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M32 4c3 0 4 12 4.5 22C43 19 51 12 54 14c2 2-6 11-13 17 10 .5 21 1 21 4.5S50 39 40 39c7 7 14 15 11.5 17.5C49 59 40 50 35 42c-.5 10-1 20-4.5 20S27 51 28 41c-7 7-15 14-18 11.5C7.5 50 16 41 23 35 13 34 2 33 2 30s12-3 22-2.5C17 20 10 12 12.5 9.5 15 7 23 16 29 24c.5-10 .5-20 3-20Z"/></svg>
+      </button>
+      <button type="button" class="space-pill" id="overview" title="Spaces / Tab overview" aria-label="Tab overview" aria-pressed="false">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="4.5"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="footerNewTab" title="New Tab" aria-label="New Tab">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>
+      </button>
+    </footer>
+  </aside>
+
+  <main id="tabOverview" hidden>
+    <div class="viewport-frame">
+      <h1>Open tabs</h1>
+      <div id="tabCards"></div>
+    </div>
+  </main>
+
+  <!-- VOGUE_START_PAGE -->
+
+  <script>
+    const byId = id => document.getElementById(id);
+    const address = byId("address");
+    const tabsEl = byId("tabs");
+    const asterMenu = byId("asterMenu");
+    const commandOverlay = byId("commandOverlay");
+    const commandInput = byId("commandInput");
+    const commandResults = byId("commandResults");
+    let active;
+    let lastAddress = "";
+    let latestState = null;
+    let tabSignature = "";
+    let librarySignature = "";
+    let errorTimer;
+    let cmdItems = [];
+    let cmdIndex = 0;
+
+    const send = (action, data = {}) => window.ipc.postMessage(JSON.stringify({ action, ...data }));
+
+    window.focusAddress = () => {
+      address.focus();
+      address.select();
+    };
+
+    window.focusCommandBar = () => {
+      commandInput.value = "";
+      cmdIndex = 0;
+      renderCommandResults("");
+      commandInput.focus();
+    };
+
+    window.showError = message => {
+      clearTimeout(errorTimer);
+      address.setCustomValidity(message);
+      address.reportValidity();
+      errorTimer = setTimeout(() => address.setCustomValidity(""), 3000);
+    };
+
+    function hostOf(url) {
+      try {
+        const u = new URL(url);
+        return u.hostname.replace(/^www\./, "");
+      } catch {
+        return "";
+      }
+    }
+
+    function openSettingsSection(section) {
+      asterMenu.hidden = true;
+      byId("menuBtn").setAttribute("aria-expanded", "false");
+      byId("menuBtn").classList.remove("active");
+      document.querySelectorAll(".settings-nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.section === section);
+      });
+      document.querySelectorAll(".settings-pane").forEach(pane => {
+        pane.hidden = pane.dataset.pane !== section;
+      });
+      if (!latestState?.settings) send("toggle_settings");
+    }
+
+    function renderCommandResults(query) {
+      const q = (query || "").trim().toLowerCase();
+      const items = [];
+      if (latestState) {
+        for (const tab of latestState.tabs || []) {
+          if (tab.url && tab.url !== "about:blank") {
+            const label = tab.title || tab.url;
+            if (!q || label.toLowerCase().includes(q) || tab.url.toLowerCase().includes(q)) {
+              items.push({ kind: "tab", id: tab.id, title: label, url: tab.url, host: hostOf(tab.url) });
+            }
+          }
+        }
+        for (const page of latestState.history || []) {
+          if (!items.some(i => i.url === page.url)) {
+            const label = page.title || page.url;
+            if (!q || label.toLowerCase().includes(q) || page.url.toLowerCase().includes(q)) {
+              items.push({ kind: "history", title: label, url: page.url, host: hostOf(page.url) });
+            }
+          }
+        }
+        for (const page of (latestState.library?.favorites || [])) {
+          if (!items.some(i => i.url === page.url)) {
+            if (!q || page.title.toLowerCase().includes(q) || page.url.toLowerCase().includes(q)) {
+              items.push({ kind: "favorite", title: page.title, url: page.url, host: hostOf(page.url) });
+            }
+          }
+        }
+      }
+      if (q) {
+        items.unshift({ kind: "search", title: query.trim(), url: query.trim(), host: "" });
+      }
+      cmdItems = items.slice(0, 6);
+      if (cmdIndex >= cmdItems.length) cmdIndex = 0;
+
+      commandResults.replaceChildren(...cmdItems.map((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = idx === cmdIndex ? "cmd-item selected" : "cmd-item";
+        const icon = document.createElement("span");
+        icon.className = "cmd-icon";
+        if (item.kind === "search") {
+          icon.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>';
+        } else if (item.kind === "history") {
+          icon.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.2" stroke-linecap="round"/></svg>';
+        } else {
+          icon.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5a8 8 0 0 1 0 11M8 2.5a8 8 0 0 0 0 11"/></svg>';
+        }
+        const title = document.createElement("span");
+        title.className = "cmd-title";
+        title.textContent = item.title;
+        btn.append(icon, title);
+        if (item.host) {
+          const host = document.createElement("span");
+          host.className = "cmd-host";
+          host.textContent = item.host;
+          btn.append(host);
+        }
+        btn.onclick = () => activateCommandItem(item);
+        return btn;
+      }));
+    }
+
+    function activateCommandItem(item) {
+      if (!item) return;
+      if (item.kind === "tab") {
+        send("select", { id: item.id });
+      } else {
+        send("navigate", { input: item.url });
+      }
+    }
+
+    window.renderBrowser = state => {
+      latestState = state;
+      document.body.classList.toggle("rail", state.sidebarCollapsed);
+      const sidebarToggle = byId("sidebarToggle");
+      const sidebarLabel = state.sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar";
+      sidebarToggle.title = sidebarLabel;
+      sidebarToggle.setAttribute("aria-label", sidebarLabel);
+      sidebarToggle.setAttribute("aria-expanded", String(!state.sidebarCollapsed));
+      byId("profileBadge").hidden = !state.private;
+      const changedTab = active !== state.active;
+      active = state.active;
+      lastAddress = state.address;
+      if (changedTab || document.activeElement !== address) {
+        address.value = state.address;
+      }
+      byId("back").disabled = !state.back;
+      byId("forward").disabled = !state.forward;
+      byId("reload").disabled = state.start;
+      byId("overview").setAttribute("aria-pressed", String(state.overview));
+      byId("tabOverview").hidden = !state.overview;
+      byId("settingsPage").hidden = !state.settings;
+      commandOverlay.hidden = !state.commandBar;
+      byId("startPage").hidden = state.settings || state.overview || (!state.start && !state.commandBar);
+      byId("watermark").hidden = state.prefs ? !state.prefs.show_watermark : false;
+      byId("sleepDelay").value = String(state.sleepSeconds);
+      byId("totalBlocked").textContent = state.totalBlocked.toLocaleString();
+      byId("readingSectionLabel").hidden = state.private;
+      byId("readingSectionCard").hidden = state.private;
+
+      if (state.prefs) {
+        byId("prefRestoreTabs").checked = !!state.prefs.restore_tabs;
+        byId("prefWarnQuit").checked = !!state.prefs.warn_before_quit;
+        byId("prefWatermark").checked = !!state.prefs.show_watermark;
+        byId("searchEngine").value = state.prefs.search_engine || "brave";
+        document.querySelectorAll(".icon-swatch").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.icon === state.prefs.app_icon);
+        });
+      }
+
+      // Render history list in Settings -> History
+      const historyList = byId("historyList");
+      const historyEntries = state.history || [];
+      if (historyEntries.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No browsing history yet.";
+        historyList.replaceChildren(empty);
+      } else {
+        historyList.replaceChildren(...historyEntries.slice(0, 40).map(entry => {
+          const row = document.createElement("div");
+          row.className = "saved";
+          const open = document.createElement("button");
+          open.type = "button";
+          open.className = "select";
+          open.textContent = entry.title || entry.url;
+          open.title = entry.url;
+          open.onclick = () => send("navigate", { input: entry.url });
+          const host = document.createElement("span");
+          host.className = "cmd-host";
+          host.textContent = hostOf(entry.url);
+          row.append(open, host);
+          return row;
+        }));
+      }
+
+      const saved = JSON.stringify(state.library);
+      if (saved !== librarySignature) {
+        librarySignature = saved;
+        renderShelf(state.library.favorites, "favorites", "emptyFavorites", "favorites", state.private);
+        renderShelf(state.library.reading_list, "readingList", "emptyReadingList", "reading_list", state.private);
+      }
+
+      const signature = JSON.stringify([state.tabs, state.active, state.overview]);
+      if (signature !== tabSignature) {
+        tabSignature = signature;
+        tabsEl.replaceChildren(...state.tabs.map(item => tabButton(item, "tab")));
+        byId("tabCards").replaceChildren(...(state.overview ? state.tabs.map(item => tabButton(item, "tile")) : []));
+        if (changedTab) tabsEl.querySelector(".active")?.scrollIntoView({ block: "nearest" });
+      }
+      if (state.commandBar && document.activeElement !== commandInput) {
+        renderCommandResults(commandInput.value);
+      }
+    };
+
+    function tabButton(item, type) {
+      const tab = document.createElement("div");
+      const selected = item.id === active;
+      tab.className = selected ? type + " active" : type;
+      if (item.sleeping) tab.classList.add("sleeping");
+      const select = document.createElement("button");
+      select.type = "button";
+      select.className = "select";
+      select.textContent = item.sleeping ? "◌ " + item.title : item.title;
+      select.title = item.title;
+      if (selected) select.setAttribute("aria-current", "true");
+      select.onclick = () => send("select", { id: item.id });
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "close";
+      close.textContent = "×";
+      close.setAttribute("aria-label", "Close " + item.title);
+      close.onclick = e => { e.stopPropagation(); send("close", { id: item.id }); };
+      tab.append(select, close);
+      return tab;
+    }
+
+    function renderShelf(pages, containerId, emptyId, shelf, privateWindow) {
+      byId(emptyId).hidden = pages.length > 0;
+      byId(containerId).replaceChildren(...pages.map(page => {
+        const entry = document.createElement("div");
+        entry.className = "saved";
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "select";
+        open.textContent = page.title;
+        open.title = page.url;
+        open.onclick = () => send("navigate", { input: page.url });
+        entry.append(open);
+        if (!privateWindow) {
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "close";
+          remove.textContent = "×";
+          remove.setAttribute("aria-label", "Remove " + page.title);
+          remove.onclick = () => send("remove_page", { shelf, url: page.url });
+          entry.append(remove);
+        }
+        return entry;
+      }));
+    }
+
+    // Hover-reveal top bar (matches Aster 3rd vs 4th image)
+    let topHideTimer;
+    const showTopBar = () => {
+      clearTimeout(topHideTimer);
+      document.body.classList.add("top-revealed");
+    };
+    const scheduleHideTopBar = () => {
+      clearTimeout(topHideTimer);
+      topHideTimer = setTimeout(() => {
+        document.body.classList.remove("top-revealed");
+      }, 180);
+    };
+    const topHoverZone = byId("topHoverZone");
+    const topBar = byId("topBar");
+    topHoverZone.addEventListener("mouseenter", showTopBar);
+    topHoverZone.addEventListener("mouseleave", scheduleHideTopBar);
+    topBar.addEventListener("mouseenter", showTopBar);
+    topBar.addEventListener("mouseleave", scheduleHideTopBar);
+    document.addEventListener("mousemove", e => {
+      if (e.clientY <= 34) showTopBar();
+      else if (document.body.classList.contains("top-revealed") && e.clientY > 46) scheduleHideTopBar();
+    });
+    document.addEventListener("mouseleave", () => {
+      clearTimeout(topHideTimer);
+      document.body.classList.remove("top-revealed");
+    });
+
+    // Dragging the frameless window
+    document.querySelectorAll(".drag-zone").forEach(zone => {
+      zone.addEventListener("mousedown", e => {
+        if (e.button !== 0) return;
+        if (e.target.closest("button, input, select, form, .tab, .aster-menu")) return;
+        send("drag_window");
+      });
+    });
+
+    // Window controls
+    byId("winMin").onclick = () => send("minimize_window");
+    byId("winMax").onclick = () => send("toggle_maximize_window");
+    byId("winClose").onclick = () => send("close_window");
+    byId("minSettings").onclick = () => send("minimize_window");
+    byId("closeSettings").onclick = () => send("toggle_settings");
+
+    // Navigation & sidebar
+    byId("navigation").onsubmit = e => {
+      e.preventDefault();
+      address.setCustomValidity("");
+      send("navigate", { input: address.value });
+    };
+    address.oninput = () => address.setCustomValidity("");
+    byId("back").onclick = () => send("back");
+    byId("forward").onclick = () => send("forward");
+    byId("reload").onclick = () => send("reload");
+    byId("newTab").onclick = () => send("new_tab");
+    byId("footerNewTab").onclick = () => send("new_tab");
+    byId("sidebarToggle").onclick = () => send("toggle_sidebar");
+    byId("railAddress").onclick = () => send("toggle_command_bar");
+    byId("overview").onclick = () => send("toggle_overview");
+
+    // Aster menu popover
+    byId("menuBtn").onclick = e => {
+      e.stopPropagation();
+      const willOpen = asterMenu.hidden;
+      asterMenu.hidden = !willOpen;
+      byId("menuBtn").setAttribute("aria-expanded", String(willOpen));
+      byId("menuBtn").classList.toggle("active", willOpen);
+    };
+    document.addEventListener("click", e => {
+      if (!asterMenu.hidden && !e.target.closest("#asterMenu, #menuBtn")) {
+        asterMenu.hidden = true;
+        byId("menuBtn").setAttribute("aria-expanded", "false");
+        byId("menuBtn").classList.remove("active");
+      }
+    });
+    byId("menuNewWindow").onclick = () => {
+      asterMenu.hidden = true;
+      send("new_window");
+    };
+    byId("menuIncognito").onclick = () => {
+      asterMenu.hidden = true;
+      send("new_private_window");
+    };
+    document.querySelectorAll("[data-open-settings]").forEach(btn => {
+      btn.onclick = () => openSettingsSection(btn.dataset.openSettings);
+    });
+
+    // Settings navigation & search
+    document.querySelectorAll(".settings-nav-item").forEach(btn => {
+      btn.onclick = () => openSettingsSection(btn.dataset.section);
+    });
+    byId("settingsSearch").oninput = e => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll(".settings-nav-item").forEach(btn => {
+        btn.hidden = q && !btn.textContent.toLowerCase().includes(q);
+      });
+    };
+    byId("sleepDelay").onchange = () => send("set_sleep", { seconds: Number(byId("sleepDelay").value) });
+    byId("searchEngine").onchange = () => send("set_preference", { key: "search_engine", value: byId("searchEngine").value });
+    byId("prefRestoreTabs").onchange = () => send("set_preference", { key: "restore_tabs", value: byId("prefRestoreTabs").checked });
+    byId("prefWarnQuit").onchange = () => send("set_preference", { key: "warn_before_quit", value: byId("prefWarnQuit").checked });
+    byId("prefWatermark").onchange = () => send("set_preference", { key: "show_watermark", value: byId("prefWatermark").checked });
+    byId("privateWindow").onclick = () => send("new_private_window");
+    byId("makeDefaultBtn").onclick = () => {
+      byId("makeDefaultBtn").textContent = "Requested";
+    };
+    byId("donateBtn").onclick = () => send("navigate", { input: "https://github.com/" });
+    document.querySelectorAll(".icon-swatch").forEach(btn => {
+      btn.onclick = () => send("set_preference", { key: "app_icon", value: btn.dataset.icon });
+    });
+
+    // Command bar interactions
+    commandOverlay.addEventListener("mousedown", e => {
+      if (e.target === commandOverlay) send("close_command_bar");
+    });
+    commandInput.oninput = () => {
+      cmdIndex = 0;
+      renderCommandResults(commandInput.value);
+    };
+    commandInput.onkeydown = e => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (cmdItems.length) {
+          cmdIndex = (cmdIndex + 1) % cmdItems.length;
+          renderCommandResults(commandInput.value);
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (cmdItems.length) {
+          cmdIndex = (cmdIndex - 1 + cmdItems.length) % cmdItems.length;
+          renderCommandResults(commandInput.value);
+        }
+      }
+    };
+    byId("commandForm").onsubmit = e => {
+      e.preventDefault();
+      if (cmdItems[cmdIndex]) activateCommandItem(cmdItems[cmdIndex]);
+      else if (commandInput.value.trim()) send("navigate", { input: commandInput.value.trim() });
+    };
+
+    // Global shortcuts
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (!asterMenu.hidden) {
+          asterMenu.hidden = true;
+          byId("menuBtn").classList.remove("active");
+          return;
+        }
+        if (!commandOverlay.hidden) {
+          send("close_command_bar");
+          return;
+        }
+        if (!byId("settingsPage").hidden) {
+          send("toggle_settings");
+          return;
+        }
+        if (!byId("tabOverview").hidden) {
+          send("toggle_overview");
+          return;
+        }
+        if (document.activeElement === address) address.value = lastAddress;
+      }
+      if (!e.ctrlKey) return;
+      const key = e.key.toLowerCase();
+      if (e.shiftKey && key === "n") {
+        send("new_private_window");
+        e.preventDefault();
+        return;
+      }
+      if (key === "l" || key === "k") send("toggle_command_bar");
+      else if (key === "t") send("new_tab");
+      else if (key === "w") send("close", { id: active });
+      else if (key === "r") send("reload");
+      else return;
+      e.preventDefault();
+    });
+
+    send("ready");
+  </script>
+</body>
+</html>
